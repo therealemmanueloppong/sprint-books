@@ -1,0 +1,113 @@
+:root { --ink:#1f2937; --accent:#1d4ed8; --line:#cbd5e1; --bar:#e6e6fe; --yellow:#fff38f; --held:#d6d8fb; --moving:#fbcf9b; }
+* { box-sizing:border-box; }
+html, body { margin:0; height:100%; }
+body { display:flex; font:15px/1.5 -apple-system, "Helvetica Neue", sans-serif; color:var(--ink); background:#fff; }
+code, pre { font-family:ui-monospace, Menlo, monospace; font-size:.92em; }
+button { font:inherit; border:1px solid var(--line); background:#f8fafc; border-radius:7px; padding:4px 11px; cursor:pointer; color:var(--ink); }
+button:hover { background:#eef2ff; border-color:var(--accent); }
+button:disabled { opacity:.4; cursor:default; }
+
+#side { width:270px; flex:none; border-right:1px solid var(--line); background:#f8fafc; display:flex; flex-direction:column; height:100vh; }
+#side.hidden { display:none; }
+#search { margin:10px; padding:7px 10px; border:1px solid var(--line); border-radius:8px; font:inherit; font-size:16px; }
+#list { overflow:auto; flex:1; padding-bottom:30px; }
+#list details { border:0; margin:0; }
+#list summary { padding:7px 12px; font-weight:700; color:var(--accent); cursor:pointer; position:sticky; top:0; background:#f8fafc; }
+#list a { display:flex; gap:8px; padding:4px 12px 4px 16px; cursor:pointer; font-size:13.5px; line-height:1.35; }
+#list a:hover { background:#eef2ff; }
+#list a.on { background:var(--accent); color:#fff; }
+#list a .n { width:20px; flex:none; text-align:right; opacity:.6; }
+.dot { width:8px; height:8px; border-radius:4px; flex:none; margin-top:5px; margin-left:auto; }
+.Easy { background:#15803d; } .Medium { background:#b45309; } .Hard { background:#b91c1c; }
+
+#main { flex:1; min-width:0; height:100vh; overflow:auto; padding:0 24px 80px; }
+.top { position:sticky; top:0; z-index:20; background:#fff; border-bottom:1px solid var(--line); padding:10px 0; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.top .space { flex:1; }
+h1 { margin:16px 0 2px; font-size:25px; line-height:1.25; }
+.sub { color:#64748b; margin-bottom:12px; }
+.tag { color:#fff; border-radius:5px; padding:1px 8px; font-size:12px; font-weight:700; }
+
+details.part { border:1px solid var(--line); border-radius:9px; margin:9px 0; }
+details.part > summary { padding:9px 14px; font-weight:700; color:var(--accent); cursor:pointer; font-size:16px; }
+details.part[open] > summary { border-bottom:1px solid var(--line); background:#f8fafc; border-radius:9px 9px 0 0; }
+.body { padding:6px 16px 12px; }
+.body p { margin:8px 0; }
+.body li { margin:4px 0; }
+pre.plain, pre.code { background:#f8fafc; border:1px solid var(--line); border-radius:8px; padding:11px 14px; overflow:auto; margin:8px 0; line-height:1.45; }
+pre.code .c { color:#14532d; font-style:italic; } pre.code .s { color:#b91c1c; } pre.code .k { color:#1d4ed8; font-weight:700; }
+pre.code .d { color:#c2410c; } pre.code .b { color:#7e22ce; }
+table.pairs { border-collapse:collapse; margin:8px 0; }
+table.pairs th, table.pairs td { border-bottom:1px solid var(--line); text-align:left; padding:5px 18px 5px 0; vertical-align:top; }
+img.picture { max-width:100%; zoom:1.35; }
+
+/* the dry run table */
+.drybar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:4px 0 8px; font-size:13px; color:#64748b; }
+.given { background:#f8fafc; border:1px solid var(--line); border-radius:8px; padding:8px 12px; margin:6px 0; display:flex; flex-wrap:wrap; gap:6px 24px; align-items:flex-start; }
+.given b.h { width:100%; font-size:13px; }
+.scroll { overflow:auto; max-height:78vh; border:1px solid var(--line); border-radius:8px; }
+table.dry { border-collapse:separate; border-spacing:0; font-size:13px; line-height:1.42; }
+table.dry th, table.dry td { border-right:1px solid var(--line); border-bottom:1px solid var(--line); padding:6px 9px; vertical-align:top; text-align:left; background:#fff; }
+table.dry th { position:sticky; top:0; z-index:3; background:var(--bar); white-space:nowrap; }
+table.dry td.step, table.dry th.step { position:sticky; left:0; width:44px; min-width:44px; text-align:right; z-index:2; }
+table.dry td.line, table.dry th.line { position:sticky; left:44px; width:240px; min-width:240px; max-width:240px; z-index:2; box-shadow:3px 0 4px -3px rgba(0,0,0,.25); }
+table.dry th.step, table.dry th.line { z-index:4; }
+table.dry td.line code { font-weight:700; white-space:pre-wrap; overflow-wrap:anywhere; }
+table.dry td.line small, td.loop small { color:#64748b; display:block; }
+table.dry td.loop { min-width:110px; white-space:nowrap; }
+table.dry td.what { min-width:300px; max-width:360px; overflow-wrap:anywhere; }
+table.dry td.what div + div { margin-top:2px; }
+table.dry td.var { max-width:520px; overflow-wrap:anywhere; }
+table.dry td.var.new > code, .new > code.v { background:var(--yellow); padding:1px 4px; border-radius:3px; }
+table.dry tr.main { cursor:pointer; }
+table.dry tr.main:hover td { background:#f5f7ff; }
+table.dry tr.on td { background:#e0e7ff; }
+table.dry tr.call td { background:#e5e7eb; font-weight:700; }
+table.dry tr.more > td { background:#fbfcff; padding:10px 14px; }
+.more .inner { position:sticky; left:14px; width:min(820px, 70vw); }
+.chip { display:inline-block; border:1px solid var(--line); border-radius:4px; padding:0 6px; margin:1px 2px 1px 0; font-family:ui-monospace, Menlo, monospace; font-size:12.5px; }
+.chip.done { background:#e5e7eb; color:#94a3b8; }
+.chip.now.moving, .lab.moving { background:var(--moving); border-color:#c2660c; font-weight:700; }
+.chip.now.held, .lab.held { background:var(--held); border-color:#4f46e5; font-weight:700; }
+.lab { display:inline-block; font-size:10.5px; font-weight:700; border-radius:4px; padding:0 5px; margin-right:4px; text-transform:uppercase; }
+
+table.box { border-collapse:collapse !important; display:inline-table; margin:1px 0; }
+table.dry table.box td, table.box td { border:1px solid #94a3b8 !important; position:static !important; padding:1px 6px !important; text-align:center; background:#fff; font-family:ui-monospace, Menlo, monospace; font-size:12.5px; white-space:nowrap; min-width:0; width:auto; box-shadow:none; }
+table.dry table.box td.i, table.box td.i { border:0 !important; color:#94a3b8; font-size:10px; padding:0 3px !important; background:transparent; }
+table.dry table.box td.new, table.box td.new { background:var(--yellow) !important; font-weight:700; }
+
+.full .scroll { max-height:none; height:calc(100vh - 120px); }
+.full { position:fixed; inset:0; background:#fff; z-index:50; padding:12px 16px; overflow:auto; }
+.full .given { max-height:90px; overflow:auto; }
+.hint { color:#64748b; }
+#shade { display:none; }
+
+/* phone: the list is a drawer, the question uses the full screen */
+@media (max-width: 960px) {
+  html.phone #side { display:none; }
+  html.phone #side.open {
+    display:flex; position:fixed; z-index:40; inset:0 auto 0 0; width:min(340px, 88vw);
+    height:100dvh; box-shadow:8px 0 28px rgba(15,23,42,.28);
+    padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom);
+  }
+  html.phone.menu #shade { display:block; position:fixed; inset:0; z-index:30; background:rgba(15,23,42,.4); }
+  html.phone #list a { padding:11px 14px 11px 16px; font-size:16px; }
+  html.phone #main { padding:0 14px calc(32px + env(safe-area-inset-bottom)); }
+  html.phone .top { padding-top:max(8px, env(safe-area-inset-top)); gap:6px; }
+  html.phone .top button { padding:7px 10px; }
+  html.phone h1 { font-size:22px; }
+  html.phone pre.plain, html.phone pre.code { font-size:13px; padding:10px 12px; }
+  html.phone img.picture { zoom:1; }
+  html.phone .scroll { max-height:70dvh; }
+  html.phone table.dry { font-size:12.5px; }
+  html.phone table.dry th, html.phone table.dry td { padding:6px 7px; }
+  html.phone table.dry td.step, html.phone table.dry th.step,
+  html.phone table.dry td.line, html.phone table.dry th.line {
+    position:static; width:auto; min-width:0; max-width:none; box-shadow:none;
+  }
+  html.phone table.dry td.line { min-width:9.5em; }
+  html.phone table.dry td.what { min-width:13em; max-width:18em; }
+  html.phone .full {
+    padding:max(8px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
+  }
+  html.phone .full .scroll { height:calc(100dvh - 120px); }
+}

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d4ed8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sprint Books">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Sprint Books</title>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<script>if (matchMedia('(max-width: 960px)').matches) document.documentElement.classList.add('phone');</script>
+</head>
+<body>
+<aside id="side">
+  <input id="search" type="search" placeholder="Search name or LeetCode number" autocomplete="off" enterkeyhint="search">
+  <div id="list"></div>
+</aside>
+<div id="shade"></div>
+<main id="main"><p class="hint">Loading...</p></main>
+<script src="data/index.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
