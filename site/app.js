@@ -281,6 +281,128 @@ $('#search').addEventListener('input', drawList);
 $('#main').style.zoom = size;
 show(ALL.some(q => q.key === store.get('last')) ? store.get('last') : ALL[0].key);
 
+const OFFLINE_CACHE = 'sprint-books-v2';
+
+function offlineBox() {
+  let el = document.getElementById('offline');
+  if (!el) {
+    el = make('div');
+    el.id = 'offline';
+    el.innerHTML = '<div class="msg"></div><div class="bar"><span></span></div>';
+    document.body.appendChild(el);
+  }
+  return el;
+}
+function showOffline(text, pct, done) {
+  const el = offlineBox();
+  el.hidden = false;
+  el.classList.toggle('done', done);
+  $('.msg', el).textContent = text;
+  $('.bar span', el).style.width = Math.max(0, Math.min(100, pct)) + '%';
+  if (done) el.onclick = () => { el.hidden = true; };
+}
+
+function fileKey(url) {
+  const u = new URL(url, location.href);
+  const scope = new URL('./', location.href).pathname;
+  let path = u.pathname.startsWith(scope) ? u.pathname.slice(scope.length) : u.pathname.replace(/^\//, '');
+  if (!path) path = 'index.html';
+  return path + u.search;
+}
+
+async function storeFile(cache, file, response) {
+  let stored = response;
+  if (response.redirected) {
+    stored = new Response(await response.blob(), {
+      status: 200,
+      headers: { 'Content-Type': response.headers.get('Content-Type') || '' },
+    });
+  }
+  await cache.put(file, stored.clone());
+  if (file === 'index.html') await cache.put(new URL('./', location.href).href, stored.clone());
+}
+
+async function fetchFile(file) {
+  const response = await fetch(file, { cache: 'reload' });
+  if (!response.ok) throw new Error(response.status);
+  return response;
+}
+
+async function saveOffline() {
+  if (!('caches' in window) || !location.protocol.startsWith('http')) return;
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* keep going */ }
+  let lock;
+  const keepAwake = () => navigator.wakeLock && navigator.wakeLock.request('screen').then(s => { lock = s; }).catch(() => {});
+  keepAwake();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });
+
+  let files;
+  try {
+    const list = await fetch('offline-files.json', { cache: 'no-store' });
+    if (!list.ok) throw new Error('list');
+    files = await list.json();
+  } catch (e) {
+    showOffline('Could not start saving. Stay on Wi-Fi and open Sprint Books again.', 0, false);
+    return;
+  }
+
+  const cache = await caches.open(OFFLINE_CACHE);
+  const have = new Set((await cache.keys()).map(r => fileKey(r.url)));
+  const pending = files.filter(file => !have.has(file));
+  if (!pending.length) return;
+
+  const total = files.length;
+  let done = total - pending.length;
+  const paint = () => showOffline(`Saving every book on this phone. ${done} of ${total}. Keep Sprint Books open.`, done / total * 100, false);
+  paint();
+
+  const failed = [];
+  let cursor = 0;
+  async function next() {
+    while (cursor < pending.length) {
+      const file = pending[cursor++];
+      let ok = false;
+      for (let attempt = 0; attempt < 3 && !ok; attempt++) {
+        try {
+          await storeFile(cache, file, await fetchFile(file));
+          ok = true;
+        } catch (e) { /* try again */ }
+      }
+      if (ok) done += 1;
+      else failed.push(file);
+      paint();
+    }
+  }
+  await Promise.all([next(), next(), next(), next()]);
+
+  let left = failed.slice();
+  for (let round = 0; round < 2 && left.length; round++) {
+    const again = left;
+    left = [];
+    for (const file of again) {
+      try {
+        await storeFile(cache, file, await fetchFile(file));
+        done += 1;
+      } catch (e) { left.push(file); }
+      paint();
+    }
+  }
+
+  if (lock) { try { await lock.release(); } catch (e) { /* already released */ } }
+  if (left.length) {
+    showOffline(`Not ready for offline yet. ${left.length} files still missing. Stay on Wi-Fi and leave Sprint Books open.`, done / total * 100, false);
+    return;
+  }
+  showOffline('Saved on this phone. Sprint Books works offline now. Tap to close.', 100, true);
+}
+
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  navigator.serviceWorker.register('sw.js');
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    const key = 'sw-reload-v2';
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, '1');
+    location.reload();
+  });
+  navigator.serviceWorker.register('sw.js').then(reg => reg.update()).catch(() => {});
+  saveOffline();
 }
